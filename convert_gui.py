@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 """
 GUI verions of convert.py using Tkinter
 
@@ -9,7 +8,6 @@ Only takes a single directory as input
 author: Rohan Isaac
 """
 
-from __future__ import division, absolute_import, unicode_literals, print_function
 from Tkinter import Tk, StringVar, DISABLED, NORMAL, END, W, E, N, S
 from ttk import Frame, Label, Button, Radiobutton, Entry
 import tkFileDialog
@@ -60,7 +58,7 @@ class ConvertSPC:
     def convert(self):
         self.fol_val = str(self.folder.get())
         self.fmt_val = str(self.output_fmt.get())
-        print("About to convert {} with {} ext".format(self.fol_val, self.fmt_val))
+        print(f"About to convert {self.fol_val} with {self.fmt_val} ext")
 
         if self.fmt_val == 'txt':
             exten = '.txt'

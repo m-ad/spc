@@ -1,11 +1,9 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 """
 Command line utility to convert .SPC files to .TXT
 
 author: Rohan Isaac
 """
-from __future__ import division, absolute_import, unicode_literals, print_function
 import argparse
 import os
 import spc

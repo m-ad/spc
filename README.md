@@ -19,11 +19,12 @@ Note: This is a minimally updated version of Rohan Isaac's original [spc](https:
 ## Installation
 
 You can install pre-build wheels from the [Release](https://github.com/m-ad/spc/releases) section.
+Python 3.10 or newer is required; for older versions use [v0.4.1](https://github.com/m-ad/spc/releases/tag/v0.4.1).
 
 Example quickstart with `uvx`:
 
 ```console
-uvx --with https://github.com/m-ad/spc/releases/download/v0.4.1/spc-0.4.1-py3-none-any.whl python
+uvx --with https://github.com/m-ad/spc/releases/download/v0.5.0/spc-0.5.0-py3-none-any.whl python
 ```
 
 This will launch an interactive python session with `spc` installed.
@@ -31,7 +32,7 @@ This will launch an interactive python session with `spc` installed.
 In a project, use `uv add` instead:
 
 ```console
-uv add https://github.com/m-ad/spc/releases/download/v0.4.1/spc-0.4.1-py3-none-any.whl
+uv add https://github.com/m-ad/spc/releases/download/v0.5.0/spc-0.5.0-py3-none-any.whl
 ```
 
 ## Usage

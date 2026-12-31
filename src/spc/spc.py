@@ -5,7 +5,6 @@ file
 author: Rohan Isaac
 """
 
-from __future__ import absolute_import, division, print_function, unicode_literals
 
 import struct
 
@@ -59,7 +58,7 @@ class File:
 
         self.length = len(content)
         # extract first two bytes to determine file type version
-        self.ftflg, self.fversn = struct.unpack("<cc".encode("utf8"), content[:2])
+        self.ftflg, self.fversn = struct.unpack(b"<cc", content[:2])
         # --------------------------------------------
         # NEW FORMAT (LSB)
         # --------------------------------------------
@@ -161,7 +160,7 @@ class File:
                 # no x values are given, but they can be generated
                 self.dat_fmt = "gx-y"
 
-            print("{}({})".format(self.dat_fmt, self.fnsub))
+            print(f"{self.dat_fmt}({self.fnsub})")
 
             sub_pos = self.head_siz
 
@@ -193,7 +192,7 @@ class File:
                 # loop over entries in directory
                 for i in range(0, self.fnsub):
                     ssfposn, ssfsize, ssftime = struct.unpack(
-                        "<iif".encode("utf8"),
+                        b"<iif",
                         content[self.fnpts + (i * 12) : self.fnpts + ((i + 1) * 12)],
                     )
                     # add sufile, load defaults for npts and exp
@@ -429,7 +428,7 @@ class File:
 
             # assuming it can't have separate x values
             self.dat_fmt = "gx-y"
-            print("{}({})".format(self.dat_fmt, self.fnsub))
+            print(f"{self.dat_fmt}({self.fnsub})")
 
             self.fxtype = ord(self.fxtype)
             self.fytype = ord(self.fytype)
@@ -641,21 +640,21 @@ class File:
             y = self.sub[0].y
 
             for x1, y1 in zip(x, y):
-                dat += "{}{}{}{}".format(x1, delimiter, y1, newline)
+                dat += f"{x1}{delimiter}{y1}{newline}"
         else:
             if not self.dat_fmt.endswith("-xy"):
                 # does not have separate x data
                 for i in range(len(self.x)):
-                    dat += "{}".format(self.x[i])
+                    dat += f"{self.x[i]}"
                     for s in self.sub:
-                        dat += "{}{}".format(delimiter, s.y[i])
+                        dat += f"{delimiter}{s.y[i]}"
                     dat += newline
             else:
                 # txyxy format, return one long xy file with subfiles
                 # separated by blank lines
                 for i in self.sub:
                     for x1, y1 in zip(i.x, i.y):
-                        dat += "{}{}{}{}".format(x1, delimiter, y1, newline)
+                        dat += f"{x1}{delimiter}{y1}{newline}"
                     dat += newline
         return dat
 
@@ -669,21 +668,21 @@ class File:
             y = self.sub[0].y
 
             for x1, y1 in zip(x, y):
-                stream.write("{}{}{}{}".format(x1, delimiter, y1, newline))
+                stream.write(f"{x1}{delimiter}{y1}{newline}")
         else:
             if not self.dat_fmt.endswith("-xy"):
                 # does not have separate x data
                 for i in range(len(self.x)):
-                    stream.write("{}".format(self.x[i]))
+                    stream.write(f"{self.x[i]}")
                     for s in self.sub:
-                        stream.write("{}{}".format(delimiter, s.y[i]))
+                        stream.write(f"{delimiter}{s.y[i]}")
                     stream.write(newline)
             else:
                 # txyxy format, return one long xy file with subfiles
                 # separated by blank lines
                 for i in self.sub:
                     for x1, y1 in zip(i.x, i.y):
-                        stream.write("{}{}{}{}".format(x1, delimiter, y1, newline))
+                        stream.write(f"{x1}{delimiter}{y1}{newline}")
                     stream.write(newline)
 
     def write_file(self, path, delimiter="\t", newline="\n"):
