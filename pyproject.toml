@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "spc"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
     "numpy",
 ]
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 authors = [
     { name = "Rohan Isaac", email = "rohan_isaac@yahoo.com" },
     { name = "Michael Adams", email = "14111443+m-ad@users.noreply.github.com" }
