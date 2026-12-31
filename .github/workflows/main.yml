@@ -1,67 +1,83 @@
-name: Build and publish wheels
+name: Test, build and release
 
-
-# for now: runs only on manual trigger
 on:
   workflow_dispatch:
+  pull_request:
   push:
-    branches: ["main"]
+    branches: ["master"]
     tags: ["v*"]
 
 permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build on ${{ matrix.os }} / py${{ matrix.python }}
+  test:
+    name: Test on ${{ matrix.os }} / py${{ matrix.python }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-latest]
-        python: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
+        os: [ubuntu-latest]
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        # The package is pure Python, so the oldest and newest version are enough
+        # on the other platforms. This also queues fewer jobs for scarce macOS runners.
+        include:
+          - { os: windows-latest, python: "3.10" }
+          - { os: windows-latest, python: "3.14" }
+          - { os: macos-latest, python: "3.10" }
+          - { os: macos-latest, python: "3.14" }
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up Python ${{ matrix.python }}
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
+        uses: actions/checkout@v7
+
+      # setup-uv publishes no floating major tag, hence the full version
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      # uv downloads the interpreter if needed, independent of the runner image
+      - name: Run tests
+        run: uv run --python ${{ matrix.python }} pytest
+
+  build:
+    name: Build wheel + sdist
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@v4
+        uses: astral-sh/setup-uv@v10.4.2
 
       - name: Build wheel + sdist
-        run: |
-          uv build --wheel --sdist
-        # Output goes to ./dist/
+        run: uv build --wheel --sdist
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: dist-${{ runner.os }}-py${{ matrix.python }}
+          name: dist
           path: dist/*
           if-no-files-found: error
           retention-days: 30
 
   release:
     name: Create GitHub Release and upload wheels
-    needs: build
+    needs: [test, build]
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/')  || github.event_name == 'workflow_dispatch'
+    if: startsWith(github.ref, 'refs/tags/')
     permissions:
       contents: write
     steps:
-      - name: Download all artifacts
-        uses: actions/download-artifact@v4
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
         with:
-          path: release_artifacts
+          name: dist
+          path: dist
 
       - name: Create Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
-          files: release_artifacts/**/*
+          files: dist/*
+          fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
