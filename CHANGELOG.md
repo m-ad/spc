@@ -3,6 +3,15 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/).
 Entries before 0.5.0 were reconstructed from the git history.
 
+## [Unreleased]
+
+### Fixed
+
+- Format `File.cmnt` as comment text up to the first NUL byte for new-format
+  (`0x4B`) and old-format (`0x4D`) files. Normalize ASCII whitespace, preserve
+  Latin-1 printable bytes, and escape remaining control characters without
+  changing the legacy `fcmnt` and `ocmnt` attributes.
+
 ## [0.5.0] - 2026-12-31
 
 ### Changed
@@ -52,6 +61,7 @@ Changes since 0.4.0, which was published by the original [rohanisaac/spc](https:
 
 - Python 3 support.
 
+[Unreleased]: https://github.com/m-ad/spc/compare/v0.5.0...HEAD
 [0.5.0]: https://github.com/m-ad/spc/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/m-ad/spc/compare/0c91593...v0.4.1
 [0.4.0]: https://github.com/m-ad/spc/compare/f477db2...0c91593

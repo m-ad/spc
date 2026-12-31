@@ -14,6 +14,19 @@ from .global_fun import flag_bits, read_subheader
 from .sub import subFile, subFileOld
 
 
+def _format_comment(raw):
+    """Format the fixed-width NUL-terminated SPC comment for display."""
+    # Split at the terminator before normalizing ASCII whitespace. Bytes
+    # split() deliberately does not discard non-ASCII Latin-1 values.
+    text = b" ".join(raw.split(b"\x00", 1)[0].split()).decode("latin-1")
+    # Keep the comment readable without emitting terminal control sequences.
+    return "".join(
+        f"\\x{ord(char):02x}" if ord(char) < 0x20 or 0x7f <= ord(char) <= 0x9f
+        else char
+        for char in text
+    )
+
+
 class File:
     """
     Starts loading the data from a .SPC spectral file using data from the
@@ -129,9 +142,8 @@ class File:
             self.fztype = ord(self.fztype)
 
             self.fexper = ord(self.fexper)
-            # Decode before formatting, without changing the legacy raw attribute.
-            # Latin-1 maps every header byte; the file does not declare an encoding.
-            comment_text = self.fcmnt.decode("latin-1")
+            # Format the comment without changing the legacy raw attribute.
+            self.cmnt = _format_comment(self.fcmnt)
             self.fcmnt = str(self.fcmnt)
 
             # Convert date time to appropriate format
@@ -141,10 +153,6 @@ class File:
             self.day = (d >> 11) % (2**5)
             self.hour = (d >> 6) % (2**5)
             self.minute = d % (2**6)
-
-            # null terminated string, replace null characters with spaces
-            # split and join to remove multiple spaces
-            self.cmnt = " ".join(comment_text.replace("\x00", " ").split())
 
             # figure out type of file
             if self.fnsub > 1:
@@ -352,6 +360,7 @@ class File:
             # null terminated strings
             self.ores = self.ores.split(b"\x00")[0]
             self.ocmnt = self.ocmnt.split(b"\x00")[0]
+            self.cmnt = _format_comment(self.ocmnt)
 
             # can it have separate x values ?
             self.x = np.linspace(self.ofirst, self.olast, num=self.onpts)
