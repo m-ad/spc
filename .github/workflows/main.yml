@@ -20,12 +20,10 @@ jobs:
         os: [ubuntu-latest]
         python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
         # The package is pure Python, so the oldest and newest version are enough
-        # on the other platforms. This also queues fewer jobs for scarce macOS runners.
+        # on the other platforms.
         include:
           - { os: windows-latest, python: "3.10" }
           - { os: windows-latest, python: "3.14" }
-          - { os: macos-latest, python: "3.10" }
-          - { os: macos-latest, python: "3.14" }
 
     steps:
       - name: Checkout
@@ -36,6 +34,26 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.2
 
       # uv downloads the interpreter if needed, independent of the runner image
+      - name: Run tests
+        run: uv run --python ${{ matrix.python }} pytest
+
+  # Kept apart from `test` so that `release` does not depend on it: GitHub often
+  # cannot assign a macOS runner, which would otherwise block a release.
+  test-macos:
+    name: Test on macos-latest / py${{ matrix.python }} (non-blocking)
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.14"]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+
       - name: Run tests
         run: uv run --python ${{ matrix.python }} pytest
 
