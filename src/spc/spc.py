@@ -129,6 +129,9 @@ class File:
             self.fztype = ord(self.fztype)
 
             self.fexper = ord(self.fexper)
+            # Decode before formatting, without changing the legacy raw attribute.
+            # Latin-1 maps every header byte; the file does not declare an encoding.
+            comment_text = self.fcmnt.decode("latin-1")
             self.fcmnt = str(self.fcmnt)
 
             # Convert date time to appropriate format
@@ -141,10 +144,7 @@ class File:
 
             # null terminated string, replace null characters with spaces
             # split and join to remove multiple spaces
-            try:
-                self.cmnt = " ".join((self.fcmnt.replace("\x00", " ")).split())
-            except:
-                self.cmnt = self.fcmnt
+            self.cmnt = " ".join(comment_text.replace("\x00", " ").split())
 
             # figure out type of file
             if self.fnsub > 1:
