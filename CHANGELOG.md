@@ -3,7 +3,7 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/).
 Entries before 0.5.0 were reconstructed from the git history.
 
-## [0.5.0] - Unreleased
+## [0.5.0] - 2026-12-31
 
 ### Changed
 
