@@ -76,6 +76,7 @@ Depending on the information stored in the file, there are a number of metadata 
 | y-label             | f.ylabel    |
 | z-label             | f.zlabel    |
 | Comment (formatted) | f.cmnt      |
+| Printable comment pieces after the first NUL (may be stale leftovers; not reliable metadata) | f.cmnt_extra |
 | Comment (raw)       | f.fcmnt     |
 | Experiment type     | f.exp_type  |
 | Log dictionary      | f.log_dict  |

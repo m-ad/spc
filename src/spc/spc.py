@@ -14,6 +14,29 @@ from .global_fun import flag_bits, read_subheader
 from .sub import subFile, subFileOld
 
 
+def _format_comment(raw):
+    """Format the fixed-width NUL-terminated SPC comment for display."""
+    # Split at the terminator before normalizing ASCII whitespace. Bytes
+    # split() deliberately does not discard non-ASCII Latin-1 values.
+    text = b" ".join(raw.split(b"\x00", 1)[0].split()).decode("latin-1")
+    # Keep the comment readable without emitting terminal control sequences.
+    return "".join(
+        f"\\x{ord(char):02x}" if ord(char) < 0x20 or 0x7f <= ord(char) <= 0x9f
+        else char
+        for char in text
+    )
+
+
+def _extra_comments(raw):
+    """Return readable pieces after the first comment terminator."""
+    pieces = (b" ".join(piece.split()) for piece in raw.split(b"\x00")[1:])
+    return [
+        piece.decode("ascii")
+        for piece in pieces
+        if piece and all(0x20 <= byte <= 0x7e for byte in piece)
+    ]
+
+
 class File:
     """
     Starts loading the data from a .SPC spectral file using data from the
@@ -25,6 +48,9 @@ class File:
     sub[i]: sub file object for each subfileFor each subfile
         sub[i].y: y data for each subfile
     x: x-data, global, or for the first subheader
+    cmnt_extra: list[str] of normalized printable ASCII pieces after the first
+        comment NUL (both supported versions); may be stale leftovers, not
+        reliable metadata
 
     Examples
     --------
@@ -129,6 +155,9 @@ class File:
             self.fztype = ord(self.fztype)
 
             self.fexper = ord(self.fexper)
+            # Format the comment without changing the legacy raw attribute.
+            self.cmnt = _format_comment(self.fcmnt)
+            self.cmnt_extra = _extra_comments(self.fcmnt)
             self.fcmnt = str(self.fcmnt)
 
             # Convert date time to appropriate format
@@ -138,13 +167,6 @@ class File:
             self.day = (d >> 11) % (2**5)
             self.hour = (d >> 6) % (2**5)
             self.minute = d % (2**6)
-
-            # null terminated string, replace null characters with spaces
-            # split and join to remove multiple spaces
-            try:
-                self.cmnt = " ".join((self.fcmnt.replace("\x00", " ")).split())
-            except:
-                self.cmnt = self.fcmnt
 
             # figure out type of file
             if self.fnsub > 1:
@@ -351,7 +373,9 @@ class File:
 
             # null terminated strings
             self.ores = self.ores.split(b"\x00")[0]
+            self.cmnt_extra = _extra_comments(self.ocmnt)
             self.ocmnt = self.ocmnt.split(b"\x00")[0]
+            self.cmnt = _format_comment(self.ocmnt)
 
             # can it have separate x values ?
             self.x = np.linspace(self.ofirst, self.olast, num=self.onpts)
