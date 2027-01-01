@@ -5,6 +5,12 @@ Entries before 0.5.0 were reconstructed from the git history.
 
 ## [Unreleased]
 
+### Added
+
+- Expose `File.cmnt_extra` for readable, printable ASCII pieces after the first
+  comment NUL in both `0x4B` and `0x4D` files. These pieces may be stale leftovers
+  and should not be relied on as metadata.
+
 ### Fixed
 
 - Format `File.cmnt` as comment text up to the first NUL byte for new-format

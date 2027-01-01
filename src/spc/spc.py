@@ -27,6 +27,16 @@ def _format_comment(raw):
     )
 
 
+def _extra_comments(raw):
+    """Return readable pieces after the first comment terminator."""
+    pieces = (b" ".join(piece.split()) for piece in raw.split(b"\x00")[1:])
+    return [
+        piece.decode("ascii")
+        for piece in pieces
+        if piece and all(0x20 <= byte <= 0x7e for byte in piece)
+    ]
+
+
 class File:
     """
     Starts loading the data from a .SPC spectral file using data from the
@@ -38,6 +48,9 @@ class File:
     sub[i]: sub file object for each subfileFor each subfile
         sub[i].y: y data for each subfile
     x: x-data, global, or for the first subheader
+    cmnt_extra: list[str] of normalized printable ASCII pieces after the first
+        comment NUL (both supported versions); may be stale leftovers, not
+        reliable metadata
 
     Examples
     --------
@@ -144,6 +157,7 @@ class File:
             self.fexper = ord(self.fexper)
             # Format the comment without changing the legacy raw attribute.
             self.cmnt = _format_comment(self.fcmnt)
+            self.cmnt_extra = _extra_comments(self.fcmnt)
             self.fcmnt = str(self.fcmnt)
 
             # Convert date time to appropriate format
@@ -359,6 +373,7 @@ class File:
 
             # null terminated strings
             self.ores = self.ores.split(b"\x00")[0]
+            self.cmnt_extra = _extra_comments(self.ocmnt)
             self.ocmnt = self.ocmnt.split(b"\x00")[0]
             self.cmnt = _format_comment(self.ocmnt)
 
